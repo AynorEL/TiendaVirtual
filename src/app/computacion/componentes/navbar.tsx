@@ -30,13 +30,12 @@ const Navbar: React.FC<NavbarProps> = ({ onOpenContactModal }) => {
             <div className="flex items-center space-x-1">
               <HomeIcon className="h-5 w-5 text-blue-400" />
               <p className="text-sm">
-                Calle Amauta José Carlos Mariátegui La Chira N° 001 - San Marcos
-                - Huari
+                Av. Demostración 123 - Lima
               </p>
             </div>
             <div className="flex items-center space-x-1">
               <EnvelopeIcon className="h-5 w-5 text-blue-400" />
-              <p className="text-sm">espinozaleonaynor@gmail.com</p>
+              <p className="text-sm">contacto@demo.local</p>
             </div>
           </div>
           <div className="flex space-x-4 mt-2 md:mt-0">
@@ -82,7 +81,7 @@ const Navbar: React.FC<NavbarProps> = ({ onOpenContactModal }) => {
           <div className="hidden md:flex space-x-8 items-center">
             <div className="flex items-center space-x-2">
               <PhoneIcon className="h-5 w-5 text-blue-400" />
-              <p>+51 930 791 412</p>
+              <p>+51 900 000 000</p>
             </div>
             <div className="flex items-center space-x-2">
               <ClockIcon className="h-5 w-5 text-blue-400" />
@@ -193,7 +192,7 @@ const Navbar: React.FC<NavbarProps> = ({ onOpenContactModal }) => {
               <div className="flex flex-col space-y-2 mt-4">
                 <div className="flex items-center space-x-2">
                   <PhoneIcon className="h-5 w-5 text-blue-400" />
-                  <p>+51 930 791 412</p>
+                  <p>+51 900 000 000</p>
                 </div>
                 <div className="flex items-center space-x-2">
                   <ClockIcon className="h-5 w-5 text-blue-400" />

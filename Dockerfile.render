@@ -1,0 +1,26 @@
+# Demo pública en Render (plan gratuito): Next.js + MariaDB en UN solo contenedor.
+# La base de datos se carga al construir la imagen, así que cada reinicio vuelve a los datos de demostración.
+FROM node:20-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends mariadb-server \
+    && rm -rf /var/lib/apt/lists/*
+COPY docker/mariadb-demo.cnf /etc/mysql/mariadb.conf.d/99-demo.cnf
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_DEMO=1 \
+    DB_HOST=127.0.0.1 \
+    DB_PORT=3306 \
+    DB_USER=tienda \
+    DB_PASS=tienda_demo \
+    DB_NAME=dbtiendavirtual
+RUN sed -i 's/\r$//' docker/*.sh \
+    && SECRET_KEY=solo-para-compilar npx next build \
+    && sh docker/preparar-bd.sh
+
+ENV NODE_ENV=production
+CMD ["sh", "/app/docker/iniciar-demo.sh"]

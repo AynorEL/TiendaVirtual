@@ -1,0 +1,10 @@
+# Blueprint de Render: demo pública de la Tienda Virtual (plan gratuito)
+services:
+  - type: web
+    name: tienda-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /robots.txt
+    autoDeploy: true

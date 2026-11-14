@@ -2,10 +2,13 @@
 
 import './globals.css';
 import VisibilityHandler from '../componentes/VisibilityHandler';
+import AvisoDemo, { esDemo } from '../componentes/AvisoDemo';
 
 export const metadata = {
   title: 'Tienda Virtual',
   description: 'Tienda Virtual',
+  // En la demo pública, que los buscadores no la indexen
+  robots: esDemo ? { index: false, follow: false } : undefined,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Incluir el componente cliente */}
         <VisibilityHandler />
         {children}
+        <AvisoDemo />
       </body>
     </html>
   );

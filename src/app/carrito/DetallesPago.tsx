@@ -42,7 +42,7 @@ const DetallesPago: React.FC<DetallesPagoProps> = ({
     provincia: "",
     distrito: "",
     codigoPostal: "",
-    metodoPago: "tarjeta",
+    metodoPago: "demo",
     tarjeta: "",
     expiracion: "",
     cvv: "",
@@ -291,91 +291,18 @@ const DetallesPago: React.FC<DetallesPagoProps> = ({
                 onChange={manejarCambio}
                 className="border border-gray-300 rounded-lg p-3 w-full"
               >
-                <option value="tarjeta">Tarjeta de Crédito/Débito</option>
-                <option value="yape">Yape</option>
-                <option value="plin">Plin</option>
+                <option value="demo">Pago simulado (demo)</option>
               </select>
             </div>
 
-            {/* Campos adicionales dinámicos basados en el método de pago */}
-            {formulario.metodoPago === "tarjeta" && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6">
-                <div className="relative">
-                  <input
-                    type="text"
-                    name="tarjeta"
-                    value={formulario.tarjeta}
-                    onChange={manejarCambio}
-                    placeholder="Número de la Tarjeta*"
-                    required
-                    className="border border-gray-300 rounded-lg p-3 w-full"
-                  />
-                  {/* Mostrar el ícono correspondiente */}
-                  <div className="absolute right-4 top-3">
-                    {tipoTarjeta === "visa" && <FaCcVisa size={24} />}
-                    {tipoTarjeta === "mastercard" && (
-                      <FaCcMastercard size={24} />
-                    )}
-                    {tipoTarjeta === "amex" && <FaCcAmex size={24} />}
-                    {tipoTarjeta === "diners" && <FaCcDinersClub size={24} />}
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  name="expiracion"
-                  value={formulario.expiracion}
-                  onChange={manejarCambio}
-                  placeholder="Expiración (MM/AA)*"
-                  required
-                  className="border border-gray-300 rounded-lg p-3 w-full"
-                />
-                <input
-                  type="text"
-                  name="cvv"
-                  value={formulario.cvv}
-                  onChange={manejarCambio}
-                  placeholder="CVV*"
-                  required
-                  className="border border-gray-300 rounded-lg p-3 w-full"
-                />
-              </div>
-            )}
-
-            {(formulario.metodoPago === "yape" ||
-              formulario.metodoPago === "plin") && (
-              <div className="mt-6">
-                <p className="text-gray-700">
-                  Por favor, realiza el pago mediante{" "}
-                  {formulario.metodoPago === "yape" ? "Yape" : "Plin"} escaneando
-                  el siguiente código QR:
-                </p>
-                <div className="flex justify-center my-4">
-                  <Image
-                    src="/images/qr.jpg"
-                    alt="Código QR"
-                    width={200}
-                    height={200}
-                  />
-                </div>
-                <p className="text-gray-700">
-                  O puedes enviar el pago al número: <strong>900000000</strong>
-                </p>
-
-                {/* Subir comprobante de pago */}
-                <div className="mt-4">
-                  <label className="block text-gray-700 font-bold mb-2">
-                    Sube el comprobante de pago*
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={manejarArchivo}
-                    required
-                    className="border border-gray-300 rounded-lg p-3 w-full"
-                  />
-                </div>
-              </div>
-            )}
+            {/* Demo de portafolio: no se piden datos de tarjeta ni se muestran cuentas reales */}
+            <div className="mt-6 rounded-lg border border-amber-400 bg-amber-50 p-4 text-amber-900">
+              <p className="font-bold">Esta tienda es una demo de portafolio.</p>
+              <p>
+                No se cobra dinero ni se piden datos de tarjeta. Usa datos inventados y pulsa
+                &quot;Confirmar Pago&quot; para ver el flujo completo.
+              </p>
+            </div>
 
             <button
               type="submit"

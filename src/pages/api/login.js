@@ -1,7 +1,7 @@
 const { sequelize } = require('../../db');
 const { QueryTypes } = require('sequelize');
 const jwt = require('jsonwebtoken');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 require('dotenv').config(); // Cargar variables de entorno desde el archivo .env
 
 const SECRET_KEY = process.env.SECRET_KEY; // Obtener la clave secreta desde el archivo .env
