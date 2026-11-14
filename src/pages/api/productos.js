@@ -1,29 +1,22 @@
-import Producto from '../../models/Producto'; // Importa el modelo de Producto
-import { Op } from 'sequelize'; // Operador para realizar búsquedas con LIKE
+// Catálogo público de productos agropecuarios. GET ?search=texto
+const { sequelize } = require('../../db');
+const { QueryTypes } = require('sequelize');
 
 export default async function handler(req, res) {
-  const { search } = req.query; // Captura el parámetro de búsqueda
-
+  if (req.method !== 'GET') return res.status(405).json({ message: 'Método no permitido' });
+  const search = String(req.query.search || '').trim();
   try {
-    let productos;
-
-    // Si hay un término de búsqueda, filtrar productos
-    if (search) {
-      productos = await Producto.findAll({
-        where: {
-          nombre_producto: {
-            [Op.like]: `%${search}%` // Busca los productos que contienen el término de búsqueda
-          }
-        }
-      });
-    } else {
-      // Si no hay búsqueda, obtener todos los productos
-      productos = await Producto.findAll();
-    }
-
-    res.status(200).json(productos); // Responder con los productos encontrados en formato JSON
+    const productos = await sequelize.query(
+      `SELECT p.id_producto, p.nombre_producto, p.descripcion, p.precio_unidad, p.unidad_medida,
+              p.stock, p.imagen, p.id_categoria, COALESCE(c.nombre_categoria, 'Sin categoría') AS nombre_categoria
+       FROM productos p LEFT JOIN categorias c ON c.id_categoria = p.id_categoria
+       WHERE p.nombre_producto LIKE ?
+       ORDER BY p.nombre_producto`,
+      { replacements: [`%${search}%`], type: QueryTypes.SELECT }
+    );
+    res.status(200).json(productos);
   } catch (error) {
-    console.error('Error al obtener productos:', error); // Log para capturar errores
-    res.status(500).json({ message: 'Error al obtener productos', error });
+    console.error('Error al obtener productos:', error.message);
+    res.status(500).json({ message: 'Error al obtener productos' });
   }
 }

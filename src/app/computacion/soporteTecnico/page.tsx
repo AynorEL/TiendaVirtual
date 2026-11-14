@@ -39,6 +39,7 @@ import {
 import Link from 'next/link';
 import Navbar from './../componentes/navbar';
 import { useState } from 'react';
+import FormularioSolicitud from '@/componentes/FormularioSolicitud';
 
 const Page = () => {
   // Estados para controlar la visibilidad de los modales
@@ -98,23 +99,7 @@ const Page = () => {
               X
             </button>
             <h2 className="text-2xl font-bold mb-4 text-black">Contáctenos</h2>
-            <form>
-              <div className="mb-4">
-                <label className="block text-black mb-2">Nombre</label>
-                <input type="text" className="w-full px-4 py-2 border border-gray-300 rounded" />
-              </div>
-              <div className="mb-4">
-                <label className="block text-black mb-2">Correo Electrónico</label>
-                <input type="email" className="w-full px-4 py-2 border border-gray-300 rounded" />
-              </div>
-              <div className="mb-4">
-                <label className="block text-black mb-2">Mensaje</label>
-                <textarea className="w-full px-4 py-2 border border-gray-300 rounded" rows={5}></textarea>
-              </div>
-              <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                Enviar Mensaje
-              </button>
-            </form>
+            <FormularioSolicitud tipo="contacto" area="computacion" />
           </div>
         </div>
       )}
@@ -126,26 +111,11 @@ const Page = () => {
             <button onClick={closeSubscribeModal} className="absolute top-4 right-4 text-white">
               X
             </button>
-            <form className="flex flex-col space-y-4">
+            <div className="flex flex-col space-y-4">
               <span className="text-2xl font-bold text-white">Suscríbete a nuestro boletín</span>
-              <p className="text-gray-300">
-                Mantente al día con nuestras últimas novedades y servicios especiales.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Ingresa tu correo"
-                  className="flex-1 px-4 py-2 rounded-md bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-                <button
-                  type="submit"
-                  className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"
-                >
-                  Suscribirse
-                </button>
-              </div>
-            </form>
+              <p className="text-gray-300">Mantente al día con nuestras novedades y servicios especiales.</p>
+              <FormularioSolicitud tipo="boletin" area="computacion" oscuro />
+            </div>
           </div>
         </div>
       )}

@@ -5,11 +5,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import { guardarSesion } from "@/lib/sesion";
 import '../globals.css';
 
 export default function LoginRegister() {
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [formData, setFormData] = useState({
+    name: "",
     email: "",
     password: ""
   });
@@ -30,6 +32,7 @@ export default function LoginRegister() {
     const endpoint = '/api/login';
 
     const payload = {
+      name: formData.name,
       email: formData.email,
       password: formData.password,
       mode: mode
@@ -48,9 +51,8 @@ export default function LoginRegister() {
 
       if (data.success) {
         if (isLoginMode) {
-          // Guardar token y ID de usuario en localStorage
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('id_usuario', data.id_usuario);
+          // Guardar token y datos del usuario
+          guardarSesion(data.token, data.usuario);
 
           // Notificación de éxito
           await Swal.fire({
@@ -63,8 +65,9 @@ export default function LoginRegister() {
             color: '#f7fafc',
           });
 
-          // Redirigir a /agropecuaria/productos
-          router.push('/agropecuaria/productos');
+          // Volver a la página desde la que se pidió iniciar sesión (o al catálogo)
+          const volver = new URLSearchParams(window.location.search).get('volver');
+          router.push(volver && volver.startsWith('/') ? volver : data.usuario.rol === 'admin' ? '/admin/pedidos' : '/agropecuaria/productos');
         } else {
           // Registro exitoso, redirigir a la página de inicio de sesión
           await Swal.fire({
@@ -80,7 +83,8 @@ export default function LoginRegister() {
           // Cambiar al modo de inicio de sesión
           setIsLoginMode(true);
           setFormData({
-            email: "",
+            name: "",
+            email: formData.email,
             password: ""
           });
         }
@@ -109,6 +113,7 @@ export default function LoginRegister() {
   const toggleMode = () => {
     setIsLoginMode(!isLoginMode);
     setFormData({
+      name: "",
       email: "",
       password: ""
     });
@@ -127,6 +132,20 @@ export default function LoginRegister() {
         </h1>
 
         <form onSubmit={handleFormSubmit} className="space-y-6">
+          {/* Nombre (solo al registrarse) */}
+          {!isLoginMode && (
+            <input
+              id="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              className="border p-3 shadow-md bg-gray-800 text-gray-200 border-gray-700 rounded-lg w-full focus:ring-2 focus:ring-purple-500 placeholder-gray-400"
+              type="text"
+              placeholder="Nombre completo"
+              autoComplete="name"
+              required
+            />
+          )}
+
           {/* Campo de correo electrónico */}
           <input
             id="email"
@@ -145,15 +164,16 @@ export default function LoginRegister() {
             onChange={handleInputChange}
             className="border p-3 shadow-md bg-gray-800 text-gray-200 border-gray-700 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform duration-300 placeholder-gray-400"
             type="password"
-            placeholder="Contraseña"
+            placeholder={isLoginMode ? "Contraseña" : "Contraseña (mínimo 8 caracteres)"}
+            minLength={isLoginMode ? undefined : 8}
+            autoComplete={isLoginMode ? "current-password" : "new-password"}
             required
           />
 
-          {/* Enlace de olvidaste tu contraseña solo en login */}
           {isLoginMode && (
-            <a href="#" className="text-blue-400 text-sm transition hover:underline">
-              ¿Olvidaste tu contraseña?
-            </a>
+            <p className="text-gray-300 text-xs">
+              Demo: <code>cliente@demo.local</code> / <code>Cliente123!</code>
+            </p>
           )}
 
           {/* Botón de envío */}

@@ -6,6 +6,8 @@ import { TrashIcon, PencilSquareIcon, PlusIcon } from "@heroicons/react/24/outli
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import '../../globals.css';
+import { useRouter } from "next/navigation";
+import { apiFetch, obtenerUsuario } from "@/lib/sesion";
 
 type Producto = {
   id_producto: number;
@@ -54,6 +56,13 @@ const CrudProductos = () => {
     unidad_medida: "",
     precio_unidad: "",
   });
+
+  const router = useRouter();
+  useEffect(() => {
+    // Solo el administrador puede gestionar productos
+    if (obtenerUsuario()?.rol !== "admin") router.push("/login?volver=/agropecuaria/CrudProductos");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     fetchProductos();
@@ -126,9 +135,9 @@ const CrudProductos = () => {
       const method = isEditing ? "PUT" : "POST";
       const url = "/api/Crudproductos";
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: method,
-        body: formData, // Enviamos el FormData
+        body: formData, // Enviamos el FormData (con el token del administrador)
       });
 
       const data = await res.json();
@@ -140,7 +149,7 @@ const CrudProductos = () => {
         setIsModalOpen(false);
         resetFormValues();
       } else {
-        toast.error(data.error || "Error al guardar producto");
+        toast.error(data.error || data.message || "Error al guardar producto");
       }
     } catch (error) {
       toast.error("Error al guardar producto");
@@ -168,7 +177,7 @@ const CrudProductos = () => {
   const confirmDeleteProduct = async () => {
     if (productToDelete !== null) {
       try {
-        const res = await fetch(`/api/Crudproductos?id_producto=${productToDelete}`, {
+        const res = await apiFetch(`/api/Crudproductos?id_producto=${productToDelete}`, {
           method: "DELETE",
         });
 
@@ -177,7 +186,7 @@ const CrudProductos = () => {
           fetchProductos();
         } else {
           const data = await res.json();
-          toast.error(data.error || "Error al eliminar producto");
+          toast.error(data.error || data.message || "Error al eliminar producto");
         }
       } catch (error) {
         toast.error("Error al eliminar producto");

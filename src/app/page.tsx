@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { PuffLoader } from "react-spinners";
-import './globals.css'; 
+import './globals.css';
+import { cerrarSesion } from '@/lib/sesion';
 
 export default function TiendaVirtual() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -26,29 +27,14 @@ export default function TiendaVirtual() {
     setIsLoading(false); // Finalizar el loader después de verificar la autenticación
   }, []);
 
+  // El catálogo es público; el inicio de sesión se pide recién al agregar al carrito
   const handleProtectedRoute = () => {
-    if (!isAuthenticated) {
-      // Mostrar SweetAlert
-      Swal.fire({
-        title: 'Acceso restringido',
-        text: 'Por favor, inicie sesión para continuar.',
-        icon: 'warning',
-        confirmButtonText: 'Iniciar Sesión',
-      }).then((result) => {
-        if (result.isConfirmed) {
-          // Redirigir al login si el usuario confirma
-          router.push('/login');
-        }
-      });
-    } else {
-      // Redirigir a la ruta protegida si está autenticado
-      router.push('/agropecuaria/productos');
-    }
+    router.push('/agropecuaria/productos');
   };
 
   const handleLogout = () => {
-    // Eliminar el token de localStorage
-    localStorage.removeItem('token');
+    // Cerrar sesión: borra token y datos del usuario
+    cerrarSesion();
     setIsAuthenticated(false);
     // Redirigir a la página de inicio o login
     router.push('/');
@@ -216,7 +202,6 @@ export default function TiendaVirtual() {
               <div className="duration-500 group-hover:duration-400 relative rounded-lg w-full h-24 bg-zinc-800 text-gray-50 flex flex-col justify-center items-center gap-1 before:-skew-x-6 before:rounded-lg before:absolute before:content-[''] before:bg-neutral-700 before:right-2 before:top-0 before:w-full before:h-20 before:-z-10 group-hover:before:-right-2 group-hover:skew-x-6 before:duration-500 group-hover:duration-500">
                 <p className="text-amber-300 font-thin">- Desarrollado por:</p>
                 <span className="text-lg font-bold">Aynor Espinoza León</span>
-                <span className="text-lg font-bold">Ronal Romero Solis</span>
               </div>
             </div>
           </div>

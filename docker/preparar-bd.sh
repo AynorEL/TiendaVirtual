@@ -7,7 +7,7 @@ mkdir -p /run/mysqld && chown mysql:mysql /run/mysqld
 mysqld_safe --user=mysql >/dev/null 2>&1 &
 for i in $(seq 1 60); do mysqladmin ping --silent && break; sleep 1; done
 
-mysql < database/demo.sql
+mysql < database/tiendavirtual.sql
 mysql <<'SQL'
 CREATE USER IF NOT EXISTS 'tienda'@'localhost' IDENTIFIED BY 'tienda_demo';
 CREATE USER IF NOT EXISTS 'tienda'@'127.0.0.1' IDENTIFIED BY 'tienda_demo';

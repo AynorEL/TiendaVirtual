@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
-import Navbar from "../../components/NavbarTemp"; // Asegúrate de importar tu Navbar correctamente
+import Navbar from "../../components/NavbarTemp";
 import { CurrencyDollarIcon, ClockIcon, TagIcon } from '@heroicons/react/24/outline'; // Iconos de Heroicons
 
 interface Servicio {

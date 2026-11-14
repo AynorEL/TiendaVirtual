@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { CodeBracketIcon, ServerIcon, DevicePhoneMobileIcon, ArrowPathIcon, PuzzlePieceIcon, BeakerIcon, PhoneIcon } from '@heroicons/react/24/outline';
 
 import { SiReact, SiAngular, SiVuedotjs, SiNodedotjs, SiPython, SiDotnet, SiMysql, SiMongodb, SiDocker, SiKubernetes } from "react-icons/si"; // Paquete react-icons
@@ -34,9 +36,9 @@ fetch('https://api.crm.com/v1/clients', {
 });`}
             </code>
           </pre>
-          <button className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center">
+          <Link href="/contacto" className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center w-fit">
             <PhoneIcon className="h-5 w-5 mr-2" /> Contáctanos
-          </button>
+          </Link>
         </div>
 
         {/* Desarrollo de Aplicaciones Móviles */}
@@ -63,9 +65,9 @@ const App = () => (
 export default App;`}
             </code>
           </pre>
-          <button className="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center">
+          <Link href="/contacto" className="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center w-fit">
             <PhoneIcon className="h-5 w-5 mr-2" /> Contáctanos
-          </button>
+          </Link>
         </div>
 
         {/* Desarrollo de APIs */}
@@ -90,9 +92,9 @@ app.get('/api/data', (req, res) => {
 app.listen(3000, () => console.log('Server is running on port 3000'));`}
             </code>
           </pre>
-          <button className="mt-4 bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 flex items-center">
+          <Link href="/contacto" className="mt-4 bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 flex items-center w-fit">
             <PhoneIcon className="h-5 w-5 mr-2" /> Contáctanos
-          </button>
+          </Link>
         </div>
 
         {/* Automatización de Procesos */}
@@ -114,9 +116,9 @@ pyautogui.hotkey('ctrl', 'alt', 't')
 pyautogui.write('Abrir un programa')`}
             </code>
           </pre>
-          <button className="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 flex items-center">
+          <Link href="/contacto" className="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 flex items-center w-fit">
             <PhoneIcon className="h-5 w-5 mr-2" /> Contáctanos
-          </button>
+          </Link>
         </div>
 
         {/* Integración de Plataformas */}
@@ -138,9 +140,9 @@ const erpSystem = require('erp-system-api');
 salesforce.syncClients(erpSystem.clients);`}
             </code>
           </pre>
-          <button className="mt-4 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 flex items-center">
+          <Link href="/contacto" className="mt-4 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 flex items-center w-fit">
             <PhoneIcon className="h-5 w-5 mr-2" /> Contáctanos
-          </button>
+          </Link>
         </div>
 
         {/* Casos de Éxito */}

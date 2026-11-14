@@ -1,314 +1,206 @@
 // src/app/carrito/DetallesPago.tsx
-
+// Formulario de entrega y pago. Los pagos son de DEMOSTRACIÓN: no se cobra dinero
+// y nunca se piden datos reales de tarjeta.
 "use client";
 
-import React, { useState, useEffect } from "react";
-import {
-  FaCcVisa,
-  FaCcMastercard,
-  FaCcAmex,
-  FaCcDinersClub,
-} from "react-icons/fa";
+import React, { useEffect, useState } from "react";
 import { HashLoader } from "react-spinners";
-import Image from "next/image";
+import { apiFetch, obtenerUsuario } from "@/lib/sesion";
 
-// Definición de la interfaz para los productos
 interface Producto {
   id_producto: number;
   nombre_producto: string;
-  precio_unitario: number;
+  precio_unitario: number | string;
   cantidad: number;
 }
 
-// Definición de la interfaz para las props del componente
-interface DetallesPagoProps {
-  onConfirmarPago: () => void;
-  productos: Producto[];
+export interface ResultadoPedido {
+  id_pedido: number;
   total: number;
+  estado: string;
+  referencia: string;
+  metodo: string;
+  message: string;
 }
 
-const DetallesPago: React.FC<DetallesPagoProps> = ({
-  onConfirmarPago,
-  productos,
-  total,
-}) => {
-  // Estado para los datos del formulario
+interface DetallesPagoProps {
+  productos: Producto[];
+  subtotal: number;
+  descuento: number;
+  cupon: string;
+  onPedidoCreado: (r: ResultadoPedido) => void;
+  onVolver: () => void;
+}
+
+type Ubicacion = { id: string; name: string };
+
+const NUMERO_DEMO = "900 000 000";
+
+const DetallesPago: React.FC<DetallesPagoProps> = ({ productos, subtotal, descuento, cupon, onPedidoCreado, onVolver }) => {
+  const usuario = obtenerUsuario();
   const [formulario, setFormulario] = useState({
-    nombre: "",
-    apellidos: "",
+    nombre: usuario?.nombre?.split(" ")[0] || "",
+    apellidos: usuario?.nombre?.split(" ").slice(1).join(" ") || "",
     telefono: "",
-    email: "",
+    email: usuario?.email || "",
     direccion: "",
     provincia: "",
     distrito: "",
     codigoPostal: "",
-    metodoPago: "demo",
-    tarjeta: "",
-    expiracion: "",
-    cvv: "",
-    comprobantePago: null as File | null, // Estado para el archivo de comprobante de pago
+    metodoPago: "yape",
+    numeroOperacion: "",
   });
+  const [provincias, setProvincias] = useState<Ubicacion[]>([]);
+  const [distritos, setDistritos] = useState<Ubicacion[]>([]);
+  const [procesando, setProcesando] = useState(false);
+  const [error, setError] = useState("");
 
-  // Estados para almacenar las provincias y los distritos filtrados
-  const [provincias, setProvincias] = useState<any[]>([]);
-  const [distritos, setDistritos] = useState<any[]>([]);
-  const [tipoTarjeta, setTipoTarjeta] = useState<string>("");
-
-  // Estado para mostrar el loader
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-
-  // Efecto para cargar las provincias al montar el componente
   useEffect(() => {
-    const cargarProvincias = async () => {
-      try {
-        const response = await fetch("/api/provincias");
-        const data = await response.json();
-        setProvincias(data);
-      } catch (error) {
-        console.error("Error al cargar provincias:", error);
-      }
-    };
-    cargarProvincias();
+    fetch("/api/provincias")
+      .then((r) => r.json())
+      .then((data) => setProvincias(Array.isArray(data) ? data : []))
+      .catch(() => setProvincias([]));
   }, []);
 
-  // Función para manejar el cambio en el formulario
-  const manejarCambio = async (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const manejarCambio = async (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormulario({
-      ...formulario,
-      [name]: value,
-    });
-
-    // Detectar el tipo de tarjeta al escribir el número
-    if (name === "tarjeta") {
-      detectarTipoTarjeta(value);
-    }
-
-    // Si el campo cambiado es la provincia, cargar los distritos correspondientes
+    setFormulario((f) => ({ ...f, [name]: value, ...(name === "provincia" ? { distrito: "" } : {}) }));
     if (name === "provincia") {
-      try {
-        const response = await fetch(`/api/distritos?province_id=${value}`);
-        const data = await response.json();
-        setDistritos(data); // Establecer distritos filtrados
-      } catch (error) {
-        console.error("Error al cargar distritos:", error);
+      const prov = provincias.find((p) => p.name === value);
+      setDistritos([]);
+      if (prov) {
+        const r = await fetch(`/api/distritos?province_id=${prov.id}`);
+        const data = await r.json();
+        setDistritos(Array.isArray(data) ? data : []);
       }
     }
   };
 
-  // Función para manejar la carga del comprobante de pago
-  const manejarArchivo = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFormulario({
-        ...formulario,
-        comprobantePago: e.target.files[0],
-      });
-    }
-  };
-
-  // Función para detectar el tipo de tarjeta de crédito
-  const detectarTipoTarjeta = (numeroTarjeta: string) => {
-    const visaRegex = /^4/;
-    const mastercardRegex = /^5[1-5]|^2[2-7]/;
-    const amexRegex = /^3[47]/;
-    const dinersRegex = /^3(?:0[0-5]|[68])/;
-
-    if (visaRegex.test(numeroTarjeta)) {
-      setTipoTarjeta("visa");
-    } else if (mastercardRegex.test(numeroTarjeta)) {
-      setTipoTarjeta("mastercard");
-    } else if (amexRegex.test(numeroTarjeta)) {
-      setTipoTarjeta("amex");
-    } else if (dinersRegex.test(numeroTarjeta)) {
-      setTipoTarjeta("diners");
-    } else {
-      setTipoTarjeta(""); // Si no coincide con ninguna tarjeta
-    }
-  };
-
-  // Función para manejar la confirmación del pago
-  const manejarConfirmacion = async (e: React.FormEvent) => {
+  const confirmar = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsProcessingPayment(true); // Mostrar el loader
-
-    // Aquí puedes agregar validaciones adicionales antes de confirmar el pago
-    // y enviar la información al backend para procesarla
-
-    // Simular procesamiento de pago
-    setTimeout(() => {
-      setIsProcessingPayment(false); // Ocultar el loader
-      onConfirmarPago();
-    }, 3000); // Simulamos un retraso de 3 segundos
+    setError("");
+    if (!/^9\d{8}$/.test(formulario.telefono)) {
+      setError("El celular debe tener 9 dígitos y empezar con 9.");
+      return;
+    }
+    setProcesando(true);
+    try {
+      const res = await apiFetch("/api/pedidos", {
+        method: "POST",
+        body: JSON.stringify({ ...formulario, cupon }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || "No se pudo registrar el pedido.");
+      onPedidoCreado(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo registrar el pedido.");
+    } finally {
+      setProcesando(false);
+    }
   };
 
-  if (isProcessingPayment) {
+  if (procesando) {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <HashLoader color="#36D7B7" size={80} />
+      <div className="flex flex-col gap-4 justify-center items-center h-96">
+        <HashLoader color="#36D7B7" size={70} />
+        <p className="text-gray-600">Registrando tu pedido…</p>
       </div>
     );
   }
 
+  const total = subtotal - descuento;
+  const campo = "border border-gray-300 rounded-lg p-3 w-full";
+
   return (
-    <div className="min-h-screen bg-gray-100 p-4 md:p-8">
-      <div className="flex flex-col md:grid md:grid-cols-3 gap-8 p-4 md:p-8 bg-white rounded-lg shadow-lg max-w-7xl mx-auto mt-8">
-        {/* Resumen del Pedido */}
-        <div className="p-4 border border-gray-300 rounded-lg bg-gray-50 shadow-md order-1 md:order-none">
-          <h3 className="font-bold text-xl mb-4 text-gray-900">Tu Pedido</h3>
-          <div className="space-y-4">
-            {productos.map((producto) => (
-              <div key={producto.id_producto} className="flex justify-between">
-                <p>
-                  {producto.nombre_producto} × {producto.cantidad}
-                </p>
-                <p>
-                  S/.{" "}
-                  {(producto.precio_unitario * producto.cantidad).toFixed(2)}
-                </p>
+    <div className="bg-gray-100 p-2 md:p-8">
+      <div className="flex flex-col md:grid md:grid-cols-3 gap-8 p-4 md:p-8 bg-white rounded-lg shadow-lg max-w-6xl mx-auto">
+        {/* Resumen del pedido */}
+        <div className="p-4 border border-gray-300 rounded-lg bg-gray-50 h-fit">
+          <h3 className="font-bold text-xl mb-4 text-gray-900">Tu pedido</h3>
+          <div className="space-y-3">
+            {productos.map((p) => (
+              <div key={p.id_producto} className="flex justify-between gap-2 text-sm">
+                <p>{p.nombre_producto} × {p.cantidad}</p>
+                <p className="whitespace-nowrap">S/ {(Number(p.precio_unitario) * p.cantidad).toFixed(2)}</p>
               </div>
             ))}
           </div>
-          <div className="flex justify-between mt-4">
-            <p className="text-gray-600">Total:</p>
-            <p className="font-bold text-xl text-gray-900">
-              S/. {total.toFixed(2)}
-            </p>
+          <div className="border-t mt-4 pt-3 space-y-1 text-sm">
+            <div className="flex justify-between"><span>Subtotal</span><span>S/ {subtotal.toFixed(2)}</span></div>
+            {descuento > 0 && <div className="flex justify-between text-green-700"><span>Cupón {cupon}</span><span>−S/ {descuento.toFixed(2)}</span></div>}
+            <div className="flex justify-between font-bold text-lg"><span>Total</span><span data-testid="total-pago">S/ {total.toFixed(2)}</span></div>
           </div>
+          <button type="button" onClick={onVolver} className="mt-4 text-sm text-green-700 hover:underline">← Volver al carrito</button>
         </div>
 
-        {/* Formulario de Facturación */}
-        <div className="md:col-span-2 order-2 md:order-none">
-          <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-gray-900">
-            Detalles de Facturación
-          </h2>
-          <form onSubmit={manejarConfirmacion} className="space-y-6">
-            {/* Información personal */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <input
-                type="text"
-                name="nombre"
-                value={formulario.nombre}
-                onChange={manejarCambio}
-                placeholder="Nombre*"
-                required
-                className="border border-gray-300 rounded-lg p-3 w-full"
-              />
-              <input
-                type="text"
-                name="apellidos"
-                value={formulario.apellidos}
-                onChange={manejarCambio}
-                placeholder="Apellidos*"
-                required
-                className="border border-gray-300 rounded-lg p-3 w-full"
-              />
+        <div className="md:col-span-2">
+          <h2 className="text-2xl md:text-3xl font-semibold mb-4 text-gray-900">Datos de entrega y pago</h2>
+
+          <div className="mb-6 rounded-lg border-l-4 border-orange-500 bg-orange-50 p-3 text-sm text-orange-900">
+            <strong>Modo demostración.</strong> Este proyecto de portafolio no cobra dinero ni se conecta con Yape,
+            Plin ni bancos. No ingreses datos reales de tarjeta.
+          </div>
+
+          <form onSubmit={confirmar} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input type="text" name="nombre" value={formulario.nombre} onChange={manejarCambio} placeholder="Nombre*" required className={campo} autoComplete="given-name" />
+              <input type="text" name="apellidos" value={formulario.apellidos} onChange={manejarCambio} placeholder="Apellidos*" required className={campo} autoComplete="family-name" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input type="email" name="email" value={formulario.email} onChange={manejarCambio} placeholder="Correo electrónico*" required className={campo} autoComplete="email" />
+              <input type="tel" name="telefono" value={formulario.telefono} onChange={manejarCambio} placeholder="Celular (9 dígitos)*" required inputMode="numeric" maxLength={9} className={campo} autoComplete="tel" />
+            </div>
+            <input type="text" name="direccion" value={formulario.direccion} onChange={manejarCambio} placeholder="Dirección de entrega*" required className={campo} autoComplete="street-address" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <select name="provincia" value={formulario.provincia} onChange={manejarCambio} required className={campo}>
+                <option value="">Provincia*</option>
+                {provincias.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
+              </select>
+              <select name="distrito" value={formulario.distrito} onChange={manejarCambio} required disabled={!formulario.provincia} className={campo}>
+                <option value="">Distrito*</option>
+                {distritos.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+              </select>
+              <input type="text" name="codigoPostal" value={formulario.codigoPostal} onChange={manejarCambio} placeholder="Código postal (opcional)" className={campo} />
             </div>
 
-            {/* Información de contacto */}
-            <input
-              type="email"
-              name="email"
-              value={formulario.email}
-              onChange={manejarCambio}
-              placeholder="Correo Electrónico*"
-              required
-              className="border border-gray-300 rounded-lg p-3 w-full"
-            />
-            <input
-              type="text"
-              name="telefono"
-              value={formulario.telefono}
-              onChange={manejarCambio}
-              placeholder="Teléfono*"
-              required
-              className="border border-gray-300 rounded-lg p-3 w-full"
-            />
-
-            {/* Dirección de Facturación */}
-            <input
-              type="text"
-              name="direccion"
-              value={formulario.direccion}
-              onChange={manejarCambio}
-              placeholder="Dirección*"
-              required
-              className="border border-gray-300 rounded-lg p-3 w-full"
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <select
-                name="provincia"
-                value={formulario.provincia}
-                onChange={manejarCambio}
-                required
-                className="border border-gray-300 rounded-lg p-3 w-full"
-              >
-                <option value="">Selecciona una provincia</option>
-                {provincias.map((provincia) => (
-                  <option key={provincia.id} value={provincia.id}>
-                    {provincia.name}
-                  </option>
+            <fieldset className="pt-2">
+              <legend className="font-bold text-gray-700 mb-2">Método de pago</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  ["yape", "Yape"],
+                  ["plin", "Plin"],
+                  ["tarjeta", "Tarjeta"],
+                ].map(([valor, texto]) => (
+                  <label key={valor} className={`cursor-pointer rounded-lg border p-3 text-center font-semibold ${formulario.metodoPago === valor ? "border-green-600 bg-green-50 text-green-800" : "border-gray-300"}`}>
+                    <input type="radio" name="metodoPago" value={valor} checked={formulario.metodoPago === valor} onChange={manejarCambio} className="sr-only" />
+                    {texto}
+                  </label>
                 ))}
-              </select>
+              </div>
+            </fieldset>
 
-              <select
-                name="distrito"
-                value={formulario.distrito}
-                onChange={manejarCambio}
-                required
-                className="border border-gray-300 rounded-lg p-3 w-full"
-                disabled={!formulario.provincia}
-              >
-                <option value="">Selecciona un distrito</option>
-                {distritos.map((distrito) => (
-                  <option key={distrito.id} value={distrito.id}>
-                    {distrito.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {formulario.metodoPago === "tarjeta" ? (
+              <div className="rounded-lg bg-gray-50 border p-4 text-sm text-gray-700">
+                <p className="font-semibold">Pago con tarjeta simulado</p>
+                <p>Al confirmar, el sistema aprobará el pago como en una pasarela de prueba. No se solicita ni se guarda ningún número de tarjeta.</p>
+              </div>
+            ) : (
+              <div className="rounded-lg bg-gray-50 border p-4 text-sm text-gray-700 space-y-3">
+                <div className="flex items-center gap-4">
+                  <div className="h-24 w-24 shrink-0 rounded-lg border-2 border-dashed border-gray-400 flex items-center justify-center text-center text-xs text-gray-500">QR de<br />demostración</div>
+                  <p>
+                    Número ficticio de {formulario.metodoPago === "yape" ? "Yape" : "Plin"}: <strong>{NUMERO_DEMO}</strong>.
+                    El pedido quedará <em>pendiente</em> hasta que el administrador lo verifique.
+                  </p>
+                </div>
+                <input type="text" name="numeroOperacion" value={formulario.numeroOperacion} onChange={manejarCambio} placeholder="N° de operación (opcional en la demo)" maxLength={30} className={campo} />
+              </div>
+            )}
 
-            <input
-              type="text"
-              name="codigoPostal"
-              value={formulario.codigoPostal}
-              onChange={manejarCambio}
-              placeholder="Código Postal*"
-              required
-              className="border border-gray-300 rounded-lg p-3 w-full"
-            />
+            {error && <p className="rounded-lg bg-red-50 border border-red-200 p-3 text-red-700" role="alert">{error}</p>}
 
-            {/* Método de pago */}
-            <div className="mt-6">
-              <label className="block text-gray-700 font-bold mb-2">
-                Selecciona el método de pago
-              </label>
-              <select
-                name="metodoPago"
-                value={formulario.metodoPago}
-                onChange={manejarCambio}
-                className="border border-gray-300 rounded-lg p-3 w-full"
-              >
-                <option value="demo">Pago simulado (demo)</option>
-              </select>
-            </div>
-
-            {/* Demo de portafolio: no se piden datos de tarjeta ni se muestran cuentas reales */}
-            <div className="mt-6 rounded-lg border border-amber-400 bg-amber-50 p-4 text-amber-900">
-              <p className="font-bold">Esta tienda es una demo de portafolio.</p>
-              <p>
-                No se cobra dinero ni se piden datos de tarjeta. Usa datos inventados y pulsa
-                &quot;Confirmar Pago&quot; para ver el flujo completo.
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              className="bg-green-500 text-white w-full py-3 rounded-lg hover:bg-green-600 transition"
-            >
-              Confirmar Pago
+            <button type="submit" className="bg-green-600 text-white w-full py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+              Confirmar pedido · S/ {total.toFixed(2)}
             </button>
           </form>
         </div>

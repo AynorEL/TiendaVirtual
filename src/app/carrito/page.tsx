@@ -37,7 +37,7 @@ const Page: React.FC = () => {
                 </Link>
               </li>
               <li className="mt-2 md:mt-0">
-                <Link href="/productos" className="flex items-center hover:text-green-300">
+                <Link href="/agropecuaria/productos" className="flex items-center hover:text-green-300">
                   <ShoppingCartIcon className="h-5 w-5 mr-1" />
                   Productos
                 </Link>

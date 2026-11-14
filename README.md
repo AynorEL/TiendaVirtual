@@ -1,39 +1,84 @@
+# Tienda Virtual: Computación y Agropecuaria
 
-# 🌟 **Tienda Virtual - Tu mejor experiencia de compra online** 🛒
+Autor y mantenimiento: **Aynor Espinoza León**.
 
-¡Bienvenido a **Tienda Virtual**, donde las mejores ofertas y productos te esperan! Esta tienda ha sido cuidadosamente desarrollada utilizando lo último en tecnologías de desarrollo web como **Next.js**, **React** y **Tailwind CSS**, para ofrecerte una experiencia fluida, rápida y atractiva. Además, hemos integrado funciones inteligentes con IA que hacen que tu navegación sea mucho más personalizada y divertida. 😎
+Tienda web con **Next.js 14, React, Tailwind CSS y MySQL/MariaDB**, con dos áreas:
 
-## 🚀 **Características Principales**
+- **Computación**: soporte técnico y desarrollo de software. Los formularios de contacto y del
+  boletín guardan las solicitudes en la base de datos y el administrador las ve en su panel.
+- **Agropecuaria**: catálogo de productos con búsqueda y categorías, servicios agropecuarios,
+  carrito, compra y seguimiento de pedidos.
 
-✨ **Autenticación Segura**: Inicia sesión para acceder a funciones especiales.
+| Catálogo (celular) | Pago de demostración |
+|---|---|
+| ![Catálogo](docs/capturas/movil-3-catalogo.jpg) | ![Pago](docs/capturas/movil-6-pago-demo.jpg) |
 
-🛒 **Carrito Inteligente**: Gestiona tus compras fácilmente, agrega y elimina productos al instante.
+## Recorrido de compra (probado de principio a fin)
 
-💬 **Chatbot Interactivo**: ¡No estás solo! Un chatbot está aquí para ayudarte con cualquier duda mientras compras.
+1. Cualquiera puede ver el catálogo; para comprar se pide **registrarse o iniciar sesión**.
+2. Se agregan productos al **carrito** (con control de stock), se cambian cantidades y se aplica
+   el cupón `DESCUENTO10`.
+3. En el **checkout** se eligen la provincia y el distrito de entrega y el método de pago.
+4. Se crea el **pedido**: los precios y el stock se calculan en el servidor, se descuenta el stock
+   y se vacía el carrito.
+5. El cliente ve su pedido en **Mis pedidos** y el **administrador** confirma el pago.
 
-⚡ **Notificaciones Dinámicas**: Recibe alertas sobre nuevas ofertas y productos en tiempo real.
+## ⚠️ Pagos: modo demostración
 
-📱 **Diseño Responsivo**: Compra desde cualquier dispositivo, la tienda se adapta a ti.
+No se cobra dinero ni se conecta con Yape, Plin, bancos ni pasarelas. **Nunca se piden datos de
+tarjeta.** "Tarjeta" simula una aprobación inmediata; Yape y Plin dejan el pedido como *pendiente*
+hasta que el administrador lo marca como *pagado*. Los números mostrados son ficticios y cada
+operación se registra con el prefijo `DEMO-`.
 
-## 🧠 **Inteligencia Artificial en Acción**
+## Cuentas de demostración (datos ficticios)
 
-Hemos incorporado IA para mejorar tu experiencia de usuario:
-- **Mensajes Dinámicos en la Pestaña**: Cuando te vas, te recordamos con un toque de humor que vuelvas a disfrutar de nuestras ofertas.
-- **Cambio de Íconos**: Si te vas de la página, incluso el favicon cambia a uno triste para que vuelvas pronto. 😢
+| Rol | Correo | Contraseña | Entra a |
+|---|---|---|---|
+| Administrador | `admin@demo.local` | `Admin123!` | `/admin/pedidos` y `/agropecuaria/CrudProductos` |
+| Cliente | `cliente@demo.local` | `Cliente123!` | `/agropecuaria/productos` |
 
-## 🛠️ **Tecnologías Utilizadas**
+## Instalación
 
-- **Next.js**: Potente framework de React para aplicaciones web rápidas y SEO-friendly.
-- **React**: Para crear interfaces de usuario interactivas.
-- **Tailwind CSS**: Estilos modernos y personalizables con rapidez.
-- **Redux**: Gestión avanzada del estado de la tienda y el carrito.
-- **SweetAlert**: Alertas y notificaciones amigables para el usuario.
-- **Integración de IA**: Para ofrecer una experiencia inteligente y personalizada.
+1. Base de datos: importa `database/tiendavirtual.sql` en phpMyAdmin o con
+   `mysql < database/tiendavirtual.sql`. Crea la base `dbtiendavirtual` con datos de prueba.
+2. Copia `.env.example` como `.env.local` y ajusta las credenciales y `JWT_SECRET`.
+3. Instala las dependencias y ejecuta el proyecto:
 
-## 🛠️ **Instalación y Configuración**
+```bash
+npm install
+```
+```bash
+npm run dev
+```
 
-Sigue estos pasos para poner en marcha **Tienda Virtual** en tu entorno local:
+Abre `http://localhost:3000`. Para producción: `npm run build` y luego `npm start`.
 
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/AynorEL/TiendaVirtual.git
+### Demo en Render
+
+`render.yaml` configura el despliegue con `Dockerfile.render`. El contenedor incluye
+MariaDB y carga `database/tiendavirtual.sql` con datos ficticios. Las compras son de
+demostración y no realizan cobros. La sesión usa una clave aleatoria en cada arranque.
+
+## Estructura
+
+```
+src/app/                 páginas (inicio, computacion/, agropecuaria/, carrito, login, mis-pedidos, admin/pedidos, contacto)
+src/pages/api/           API: login, productos, servicios, carrito, pedidos, solicitudes, chatbot, Crudproductos
+src/lib/auth.js          sesiones con JWT (servidor) · src/lib/sesion.ts (navegador)
+src/componentes/         componentes compartidos
+database/                esquema y datos de demostración
+pruebas/recorrido.js     prueba automática del recorrido completo (23 verificaciones)
+```
+
+## Seguridad
+
+- El carrito y los pedidos usan el usuario del **token**, no un ID enviado por el navegador.
+- Solo el administrador puede crear, editar o borrar productos y cambiar estados de pedidos.
+- Contraseñas cifradas con bcrypt; los precios y el stock se validan en el servidor.
+
+## Pruebas
+
+Con el servidor en marcha y la base recién importada:
+```bash
+BASE_URL=http://localhost:3000 node pruebas/recorrido.js
+```

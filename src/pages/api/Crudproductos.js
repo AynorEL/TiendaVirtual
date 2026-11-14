@@ -1,9 +1,12 @@
-// C:\Users\Lina\Videos\tiendavirtual\src\pages\api\Crudproductos.js
+// CRUD de productos. Lectura pública; crear/editar/eliminar solo para administradores.
 
 const { sequelize } = require('../../db');
 const { QueryTypes } = require('sequelize');
 const multer = require('multer');
 const path = require('path');
+const { requerirUsuario } = require('../../lib/auth');
+
+const EXTENSIONES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp', 'image/avif': '.avif' };
 
 // Deshabilitar el analizador de cuerpo (body parser) predeterminado de Next.js
 export const config = {
@@ -21,7 +24,7 @@ const storage = multer.diskStorage({
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const fileName = file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname);
+    const fileName = file.fieldname + '-' + uniqueSuffix + (EXTENSIONES[file.mimetype] || '.img');
     console.log(`Nombre de archivo configurado como: ${fileName}`);
     cb(null, fileName);
   },
@@ -41,7 +44,7 @@ const fileFilter = (req, file, cb) => {
 // Aumentamos el límite de tamaño de archivos a 40 MB
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 40 * 1024 * 1024 }, // Límite de 40 MB
+  limits: { fileSize: 5 * 1024 * 1024 }, // Límite de 5 MB
   fileFilter: fileFilter, // Filtro para aceptar solo imágenes
 }).single('imagen');
 
@@ -49,8 +52,9 @@ const upload = multer({
 export default async function handler(req, res) {
   const method = req.method;
 
+  if (method !== 'GET' && !requerirUsuario(req, res, 'admin')) return;
+
   try {
-    console.log(`Método de la solicitud: ${method}`);
 
     switch (method) {
       case 'GET':

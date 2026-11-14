@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HashLoader } from "react-spinners";
 import '../../globals.css';
+import { apiFetch, obtenerToken } from '@/lib/sesion';
 
 // Tipos de datos para Producto
 type Producto = {
@@ -71,28 +72,22 @@ export default function Productos() {
   useEffect(() => {
     setIsMounted(true);
 
-    // Obtener el ID del usuario desde localStorage
+    // El catálogo es público; el carrito solo se carga si hay sesión
     const storedUserId = localStorage.getItem('id_usuario');
-    if (storedUserId) {
-      setIdUsuario(parseInt(storedUserId));
-    } else {
-      // Redirigir al login si no hay usuario autenticado
-      router.push('/login');
-      return;
-    }
+    const conSesion = Boolean(obtenerToken() && storedUserId);
+    if (conSesion) setIdUsuario(parseInt(storedUserId as string));
 
     const fetchData = async () => {
       try {
-        const [productosRes, carritoRes] = await Promise.all([
-          fetch("/api/productos"),
-          fetch(`/api/carrito?id_usuario=${storedUserId}`),
-        ]);
-
+        const productosRes = await fetch("/api/productos");
         const productosData = await productosRes.json();
-        const carritoData = await carritoRes.json();
-
-        setProductos(productosData);
-        setCarrito(Array.isArray(carritoData) ? carritoData : []);
+        setProductos(Array.isArray(productosData) ? productosData : []);
+        if (conSesion) {
+          const carritoRes = await apiFetch('/api/carrito');
+          const carritoData = await carritoRes.json();
+          setCarrito(Array.isArray(carritoData) ? carritoData : []);
+          if (carritoRes.status === 401) setIdUsuario(null);
+        }
       } catch (error) {
         console.error("Error al obtener datos:", error);
       } finally {
@@ -117,16 +112,14 @@ export default function Productos() {
     if (!idUsuario) return;
 
     try {
-      const response = await fetch('/api/carrito', {
+      const response = await apiFetch('/api/carrito', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id_producto, id_usuario: idUsuario }),
+        body: JSON.stringify({ id_producto }),
       });
 
       if (response.ok) {
-        const carritoActualizado = await fetch(`/api/carrito?id_usuario=${idUsuario}`);
-        const carritoData = await carritoActualizado.json();
-        setCarrito(carritoData);
+        const data = await response.json();
+        setCarrito(data.carrito || []);
       } else {
         console.error('Error al eliminar el producto del carrito');
       }
@@ -136,25 +129,28 @@ export default function Productos() {
   };
 
   const agregarAlCarrito = async () => {
+    if (productoSeleccionado && !idUsuario) {
+      router.push('/login?volver=/agropecuaria/productos');
+      return;
+    }
     if (productoSeleccionado && idUsuario) {
       setIsAddingToCart(true);
       try {
-        const response = await fetch('/api/carrito', {
+        const response = await apiFetch('/api/carrito', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             id_producto: productoSeleccionado.id_producto,
             cantidad: cantidad,
-            id_usuario: idUsuario,
           }),
         });
 
+        if (response.status === 401) {
+          router.push('/login?volver=/agropecuaria/productos');
+          return;
+        }
         if (response.ok) {
-          const carritoActualizado = await fetch(`/api/carrito?id_usuario=${idUsuario}`);
-          const carritoData = await carritoActualizado.json();
-          setCarrito(carritoData);
+          const data = await response.json();
+          setCarrito(data.carrito || []);
 
           setNotificacion({
             mostrar: true,
@@ -188,6 +184,7 @@ export default function Productos() {
   };
 
   const abrirModalGrande = (producto: Producto) => {
+    setCantidad(1); // cada producto empieza con cantidad 1
     setProductoSeleccionado(producto);
     setMostrarModalGrande(true);
   };
@@ -323,10 +320,18 @@ export default function Productos() {
                 </Link>
               </li>
               <li>
-                <Link href="/contacto" className="flex items-center hover:text-green-300">
-                  <PhoneIcon className="h-5 w-5 mr-1" />
-                  Contacto
+                <Link href="/agropecuaria/servicios" className="flex items-center hover:text-green-300">
+                  Servicios
                 </Link>
+              </li>
+              <li>
+                {idUsuario ? (
+                  <Link href="/mis-pedidos" className="flex items-center hover:text-green-300">Mis pedidos</Link>
+                ) : (
+                  <Link href="/login?volver=/agropecuaria/productos" className="flex items-center hover:text-green-300">
+                    <PhoneIcon className="h-5 w-5 mr-1 hidden" />Ingresar
+                  </Link>
+                )}
               </li>
             </ul>
 
@@ -335,12 +340,12 @@ export default function Productos() {
               onMouseEnter={handleMouseEnterCarrito}
               onMouseLeave={handleMouseLeaveCarrito}
             >
-              <div className="flex items-center cursor-pointer hover:text-green-300">
+              <Link href="/carrito" aria-label="Ver carrito" data-testid="icono-carrito" className="flex items-center cursor-pointer hover:text-green-300">
                 <ShoppingCartIcon className="h-6 w-6" />
                 <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                   {carrito.length}
                 </span>
-              </div>
+              </Link>
 
               {/* Mostrar carrito con retraso al ocultar */}
               {hoverCarrito && (
@@ -427,7 +432,7 @@ export default function Productos() {
 
                   <p className="text-gray-500 text-sm mt-1">Stock: {producto.stock}</p>
                 </div>
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-4 bg-gray-100 rounded-lg shadow-md absolute inset-0 flex items-center justify-center">
+                <div className="px-4 pb-4 md:p-4 md:bg-gray-100 md:rounded-lg md:shadow-md md:absolute md:inset-0 md:flex md:items-center md:justify-center md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-300">
                   <button
                     onClick={() => abrirModalGrande(producto)}
                     className="mt-4 w-full bg-green-800 text-white py-2 rounded-lg hover:bg-green-700 flex items-center justify-center"
@@ -530,7 +535,7 @@ export default function Productos() {
                   </button>
                   <span className="text-lg font-bold px-4 bg-white text-gray-800">{cantidad}</span>
                   <button
-                    onClick={() => setCantidad(cantidad + 1)}
+                    onClick={() => setCantidad(Math.min(cantidad + 1, productoSeleccionado.stock))}
                     className="bg-gray-300 text-gray-700 px-2 py-1 rounded"
                   >
                     +
@@ -621,16 +626,16 @@ export default function Productos() {
       {/* Footer */}
       <footer className="bg-green-800 text-white py-8">
         <div className="container mx-auto text-center">
-          <p className="text-sm">&copy; 2023 AgroTienda. Todos los derechos reservados.</p>
+          <p className="text-sm">&copy; AgroTienda · Proyecto de portafolio con datos de demostración.</p>
           <div className="flex justify-center space-x-4 mt-4">
-            <Link href="/about" className="hover:text-green-300">
-              Acerca de
+            <Link href="/agropecuaria/servicios" className="hover:text-green-300">
+              Servicios agropecuarios
             </Link>
-            <Link href="/contact" className="hover:text-green-300">
+            <Link href="/mis-pedidos" className="hover:text-green-300">
+              Mis pedidos
+            </Link>
+            <Link href="/contacto" className="hover:text-green-300">
               Contacto
-            </Link>
-            <Link href="/privacy" className="hover:text-green-300">
-              Política de Privacidad
             </Link>
           </div>
         </div>
