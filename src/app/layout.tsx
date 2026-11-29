@@ -3,6 +3,7 @@
 import './globals.css';
 import VisibilityHandler from '../componentes/VisibilityHandler';
 import AvisoDemo, { esDemo } from '../componentes/AvisoDemo';
+import BarraDemo from '../componentes/BarraDemo';
 
 export const metadata = {
   title: 'Tienda Virtual',
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Incluir el componente cliente */}
         <VisibilityHandler />
+        <BarraDemo />
         {children}
         <AvisoDemo />
       </body>

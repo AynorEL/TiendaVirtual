@@ -15,7 +15,8 @@ type Producto = {
   descripcion: string;
   stock: number;
   imagen: string;
-  fecha_creacion: string;
+  createdAt?: string; // la tabla productos guarda la fecha de creación en createdAt
+  fecha_creacion?: string;
   id_proveedor: number | null;
   nombre_proveedor: string | null;
   id_categoria: number;
@@ -427,7 +428,10 @@ const CrudProductos = () => {
                     <img src={producto.imagen} alt={producto.nombre_producto} className="h-16 w-16 object-cover" />
                   </td>
                   <td className="py-2 px-4 border-b">
-                    {new Date(producto.fecha_creacion).toLocaleDateString()}
+                    {(() => {
+                      const fecha = producto.createdAt ?? producto.fecha_creacion;
+                      return fecha ? new Date(fecha).toLocaleDateString('es-PE') : '—';
+                    })()}
                   </td>
                   <td className="py-2 px-4 border-b">{producto.nombre_proveedor}</td>
                   <td className="py-2 px-4 border-b">{producto.nombre_categoria}</td>

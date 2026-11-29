@@ -6,7 +6,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { guardarSesion } from "@/lib/sesion";
+import { esDemo } from "@/componentes/AvisoDemo";
 import '../globals.css';
+
+// Cuentas de la base de datos de demostración (database/tiendavirtual.sql)
+const CUENTAS_DEMO = [
+  { rol: 'Administrador', email: 'admin@demo.local', clave: 'Admin123!' },
+  { rol: 'Cliente', email: 'cliente@demo.local', clave: 'Cliente123!' },
+];
 
 export default function LoginRegister() {
   const [isLoginMode, setIsLoginMode] = useState(true);
@@ -170,10 +177,23 @@ export default function LoginRegister() {
             required
           />
 
-          {isLoginMode && (
-            <p className="text-gray-300 text-xs">
-              Demo: <code>cliente@demo.local</code> / <code>Cliente123!</code>
-            </p>
+          {isLoginMode && esDemo && (
+            <div className="rounded-xl bg-yellow-100 p-4 text-sm text-yellow-900 space-y-2">
+              <p className="font-bold">Cuentas de prueba (datos ficticios)</p>
+              {CUENTAS_DEMO.map((c) => (
+                <div key={c.rol} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-semibold">{c.rol}:</span>
+                  <code>{c.email}</code> / <code>{c.clave}</code>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ name: '', email: c.email, password: c.clave })}
+                    className="rounded-md bg-green-700 px-2 py-1 text-xs font-bold text-white hover:bg-green-800"
+                  >
+                    Usar esta cuenta
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
 
           {/* Botón de envío */}

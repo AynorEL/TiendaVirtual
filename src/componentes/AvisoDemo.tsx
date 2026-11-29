@@ -5,7 +5,7 @@ export default function AvisoDemo() {
   if (!esDemo) return null;
   return (
     <>
-      <div style={{ height: 84 }} aria-hidden="true" />
+      <div style={{ height: 56 }} aria-hidden="true" />
       <div
         role="note"
         style={{
@@ -15,11 +15,7 @@ export default function AvisoDemo() {
         }}
       >
         ⚠️ DEMO de portafolio de Aynor Espinoza · No es una tienda real · No ingreses datos reales · No se cobra dinero ·
-        Cliente: <code>cliente@demo.local</code> / <code>Cliente123!</code> ·{' '}
-        <a href="/login?volver=/admin/pedidos" style={{ color: '#facc15', textDecoration: 'underline' }}>
-          Panel de administración
-        </a>
-        : <code>admin@demo.local</code> / <code>Admin123!</code> ·{' '}
+        Los datos se borran solos ·{' '}
         <a href="https://portafolio-five-flame-48.vercel.app" style={{ color: '#facc15', textDecoration: 'underline' }}>
           Ver portafolio
         </a>
