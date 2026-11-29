@@ -2,6 +2,10 @@
 
 Autor y mantenimiento: **Aynor Espinoza León**.
 
+**🔗 Demo en vivo:** [tienda-demo-laho.onrender.com](https://tienda-demo-laho.onrender.com/) ·
+**Panel de administración:** [/admin/pedidos](https://tienda-demo-laho.onrender.com/login?volver=/admin/pedidos)
+(`admin@demo.local` / `Admin123!`). La primera carga tarda ~1 minuto porque el servidor gratuito se duerme.
+
 Tienda web con **Next.js 14, React, Tailwind CSS y MySQL/MariaDB**, con dos áreas:
 
 - **Computación**: soporte técnico y desarrollo de software. Los formularios de contacto y del
